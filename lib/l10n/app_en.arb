@@ -8,5 +8,14 @@
   "photo_screen_failure_network": "Check your internet connection",
   "photo_screen_failure_server": "The server did not return photos",
   "photo_screen_failure_unknown": "Could not load photos",
-  "favorite_screen_empty": "No favorite photos yet"
+  "photo_screen_select_hint": "Select a photo to view details",
+  "photo_detail_screen_title": "Photo Detail",
+  "photo_detail_screen_no_description": "No description",
+  "favorite_screen_empty": "No favorite photos yet",
+  "favorite_action_toggle": "Toggle favorite",
+  "favorite_action_remove": "Remove favorite",
+  "favorite_action_failed": "Could not update favorite",
+  "theme_toggle_tooltip_system": "Theme: System",
+  "theme_toggle_tooltip_light": "Theme: Light",
+  "theme_toggle_tooltip_dark": "Theme: Dark"
 }

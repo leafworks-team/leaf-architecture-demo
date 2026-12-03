@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../favorite/view/favorite_screen.dart';
 import '../home/view/home_screen.dart';
+import '../photo/view/photo_detail_screen.dart';
 import '../photo/view/photo_screen.dart';
 
 part 'app_router.g.dart';
@@ -10,6 +11,7 @@ part 'app_router.g.dart';
 /// Every route path in the app. Screens navigate with these constants instead of string literals.
 abstract final class Routes {
   static const photos = '/photos';
+  static String photo(String id) => '/photos/$id';
   static const favorites = '/favorites';
 }
 
@@ -27,7 +29,19 @@ GoRouter appRouter(Ref ref) {
         builder: (context, state, navigationShell) => HomeScreen(navigationShell: navigationShell),
         branches: [
           StatefulShellBranch(
-            routes: [GoRoute(path: Routes.photos, builder: (context, state) => const PhotoScreen())],
+            routes: [
+              GoRoute(
+                path: Routes.photos,
+                builder: (context, state) => const PhotoScreen(),
+                routes: [
+                  // Sub-route so deep-linking to `/photos/:id` keeps the list underneath for back navigation.
+                  GoRoute(
+                    path: ':id',
+                    builder: (context, state) => PhotoDetailScreen(photoId: state.pathParameters['id']!),
+                  ),
+                ],
+              ),
+            ],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: Routes.favorites, builder: (context, state) => const FavoriteScreen())],

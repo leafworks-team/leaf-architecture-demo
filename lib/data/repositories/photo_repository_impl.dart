@@ -17,6 +17,12 @@ class PhotoRepositoryImpl implements PhotoRepository {
 
   final PhotoRemoteDataSource _dataSource;
 
+  PhotoFailure _mapError(DioException error) => PhotoFailure(switch (error.error) {
+    NetworkFailure() => PhotoFailureKind.network,
+    ServerFailure() => PhotoFailureKind.server,
+    _ => PhotoFailureKind.unknown,
+  });
+
   @override
   Future<List<PhotoEntity>> getPhotos(int page, int perPage) async {
     try {
@@ -24,11 +30,17 @@ class PhotoRepositoryImpl implements PhotoRepository {
       return models.map((model) => model.toEntity()).toList();
     } on DioException catch (error) {
       // DioClient's interceptor has already turned the error into a leaf_architecture Failure.
-      throw PhotoFailure(switch (error.error) {
-        NetworkFailure() => PhotoFailureKind.network,
-        ServerFailure() => PhotoFailureKind.server,
-        _ => PhotoFailureKind.unknown,
-      });
+      throw _mapError(error);
+    }
+  }
+
+  @override
+  Future<PhotoEntity> getPhoto(String id) async {
+    try {
+      final model = await _dataSource.getPhoto(id);
+      return model.toEntity();
+    } on DioException catch (error) {
+      throw _mapError(error);
     }
   }
 }

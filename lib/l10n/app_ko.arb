@@ -8,5 +8,14 @@
   "photo_screen_failure_network": "인터넷 연결을 확인해 주세요",
   "photo_screen_failure_server": "서버에서 사진을 받지 못했어요",
   "photo_screen_failure_unknown": "사진을 불러오지 못했어요",
-  "favorite_screen_empty": "즐겨찾기한 사진이 없어요"
+  "photo_screen_select_hint": "사진을 선택해 자세히 보세요",
+  "photo_detail_screen_title": "사진 상세",
+  "photo_detail_screen_no_description": "설명이 없어요",
+  "favorite_screen_empty": "즐겨찾기한 사진이 없어요",
+  "favorite_action_toggle": "즐겨찾기 전환",
+  "favorite_action_remove": "즐겨찾기 삭제",
+  "favorite_action_failed": "즐겨찾기를 변경하지 못했어요",
+  "theme_toggle_tooltip_system": "테마: 시스템 설정",
+  "theme_toggle_tooltip_light": "테마: 라이트",
+  "theme_toggle_tooltip_dark": "테마: 다크"
 }

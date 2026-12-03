@@ -8,5 +8,14 @@
   "photo_screen_failure_network": "インターネット接続を確認してください",
   "photo_screen_failure_server": "サーバーから写真を取得できませんでした",
   "photo_screen_failure_unknown": "写真を読み込めませんでした",
-  "favorite_screen_empty": "お気に入りの写真はまだありません"
+  "photo_screen_select_hint": "写真を選択して詳細を表示します",
+  "photo_detail_screen_title": "写真の詳細",
+  "photo_detail_screen_no_description": "説明がありません",
+  "favorite_screen_empty": "お気に入りの写真はまだありません",
+  "favorite_action_toggle": "お気に入りを切り替え",
+  "favorite_action_remove": "お気に入りを削除",
+  "favorite_action_failed": "お気に入りを更新できませんでした",
+  "theme_toggle_tooltip_system": "テーマ: システム",
+  "theme_toggle_tooltip_light": "テーマ: ライト",
+  "theme_toggle_tooltip_dark": "テーマ: ダーク"
 }

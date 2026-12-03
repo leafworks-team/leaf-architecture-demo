@@ -15,4 +15,7 @@ abstract class PhotoRemoteDataSource {
 
   @GET('/photos')
   Future<List<PhotoModel>> getPhotos(@Query('page') int page, @Query('per_page') int perPage);
+
+  @GET('/photos/{id}')
+  Future<PhotoModel> getPhoto(@Path('id') String id);
 }

@@ -1,13 +1,15 @@
-import 'package:architecture_sample/core/themes/themes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leaf_architecture/leaf_architecture.dart';
-import 'package:architecture_sample/l10n/app_localizations.dart';
 
+import 'core/design/theme.dart';
+import 'l10n/app_localizations.dart';
+import 'presentation/common/theme_mode_mapper.dart';
 import 'presentation/router/app_router.dart';
+import 'presentation/settings/viewmodels/theme_viewmodel.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Storage opens asynchronously, so open it before runApp and hand it to Riverpod.
   final storage = await StorageService.open();
@@ -21,17 +23,19 @@ class ArchitectureSampleApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeViewModelProvider).toThemeMode();
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context)?.app_title ?? 'Flutter Architecture Sample',
       theme: AppTheme.lightTheme,
-      localizationsDelegates: [
+      darkTheme: AppTheme.darkTheme,
+      themeMode: themeMode,
+      localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: [Locale('en'), Locale('ja'), Locale('ko')],
-      darkTheme: AppTheme.darkTheme,
+      supportedLocales: const [Locale('en'), Locale('ja'), Locale('ko')],
       routerConfig: ref.watch(appRouterProvider),
     );
   }
