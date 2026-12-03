@@ -19,25 +19,29 @@ dependencies:
   leaf_architecture:
     git:
       url: https://github.com/leafworks-team/leaf-architecture.git
-      ref: v3.0.0
+      ref: v3.0.1
 
-  flutter_riverpod: ^3.4.3
-  riverpod_annotation: ^4.0.7
+  flutter_riverpod: ^3.5.0
+  riverpod_annotation: ^4.0.8
   freezed_annotation: ^3.1.0
   json_annotation: ^4.12.0
-  go_router: ^18.1.3
+  go_router: ^18.1.5
+  drift: ^2.35.4
+  drift_flutter: ^0.3.1
+  clock: ^1.1.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
 
-  # 2.17 moves to build 5, which riverpod_generator does not support yet.
-  build_runner: ">=2.16.2 <2.17.0"
+  build_runner: ^2.17.1
   freezed: ^4.0.3
   json_serializable: ^6.15.2
   retrofit_generator: ^10.3.3
-  riverpod_generator: ^4.0.9
+  riverpod_generator: ^4.0.10
+  drift_dev: ^2.35.3
+  sqlite3: ^3.9.2
 
 flutter:
   uses-material-design: true
