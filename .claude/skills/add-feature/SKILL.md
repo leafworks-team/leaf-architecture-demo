@@ -15,99 +15,92 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 
 **Entity** (`lib/domain/entities/$ARGUMENTS_entity.dart`)
 - 순수 Dart 클래스
-- 외부 패키지 import 금지
+- 외부 패키지 import 금지 (Flutter, Dio, Drift, `leaf_architecture` 등 금지)
 
 **Repository 인터페이스** (`lib/domain/repositories/$ARGUMENTS_repository.dart`)
-- abstract class만 정의
-- Data 레이어 import 금지
-- Provider 연결 코드 넣지 않음
+- `abstract class`만 정의
+- `data` 레이어 import 금지
+- Provider 연결 코드 금지
 
 **UseCase** (`lib/domain/usecases/$ARGUMENTS_usecase.dart`)
-- 순수 Dart 클래스. 추상 Repository를 생성자로 받음
-- Provider는 `lib/di/usecase_providers.dart`에 `@riverpod`으로 추가 (domain이 data를 import하지 않게)
+- 순수 Dart 클래스. 추상 Repository를 생성자로 주입받음
+- Provider는 `lib/di/usecase_providers.dart`에 `@riverpod`으로 등록 (`domain`이 `data`를 import하지 않도록 분리)
 
-**Failure** (`lib/domain/entities/$ARGUMENTS_failure.dart`, 필요할 때)
-- 실패 종류 enum + `Exception`을 구현한 클래스. 화면이 네트워크 라이브러리를 몰라도 문구를 고를 수 있게
+**Failure** (`lib/domain/entities/$ARGUMENTS_failure.dart`, 필요 시)
+- 실패 종류 `enum` + `Exception` 구현 클래스. 화면이 네트워크 라이브러리를 몰라도 오류 문구를 선택할 수 있도록 구성
 
-**저장소 없이 계산만 하는 규칙**은 `lib/domain/services/`에 순수 함수로 두고, 유스케이스로 감싸지 않는다
+**저장소 없이 계산만 하는 규칙**은 `lib/domain/services/`에 순수 함수·클래스로 두고 유스케이스로 감싸지 않는다.
 
 ### 2. Data 레이어
 
 **Model** (`lib/data/models/$ARGUMENTS_model.dart`)
-- `@freezed` sealed class
+- `@freezed sealed class`
 - `part '$ARGUMENTS_model.freezed.dart'` + `part '$ARGUMENTS_model.g.dart'`
 - `fromJson` 팩토리 메서드
 - `toEntity()` 확장 메서드로 Entity 변환
 
-**DataSource** (`lib/data/datasources/$ARGUMENTS_remote_data_source.dart`)
-- `@RestApi()` 추상 클래스 (Retrofit). `package:leaf_architecture/network.dart`만 import
-- `@riverpod` Provider 자동 생성. Dio는 `lib/core/network/dio_client.dart`의 서버별 DioClient provider에서
-- `part '$ARGUMENTS_remote_data_source.g.dart'`
+**DataSource** (`lib/data/datasources/`)
+- 원격: `@RestApi()` Retrofit 인터페이스 (`$ARGUMENTS_remote_data_source.dart`). `package:leaf_architecture/network.dart`만 import
+- 로컬 DB: CRUD·구독이 필요한 사용자 데이터는 Drift(`AppDatabase`) 테이블로 정의
+- 키-값 설정: 단순 설정·플래그는 `StorageService`(`storageServiceProvider`) 사용
+- 현재 시각이 필요하면 `DateTime.now()` 대신 `package:clock/clock.dart`의 `clock.now()`를 사용해 테스트에서 시간을 고정할 수 있게 한다
 
 **Repository 구현체** (`lib/data/repositories/$ARGUMENTS_repository_impl.dart`)
-- Domain의 추상 Repository를 implements
-- `@riverpod` Provider 여기서 연결 (photoRepository 패턴 참고)
+- Domain 추상 Repository를 `implements`
+- `@riverpod` Provider를 구현체와 같은 파일에 배치
 - `part '$ARGUMENTS_repository_impl.g.dart'`
-- DataSource에서 Model을 받아 Entity로 변환
-- `DioException`을 잡아 domain Failure로 바꾼다 (`error.error`가 leaf_architecture의 `Failure`)
+- `DioException`을 잡아 domain Failure로 변환 (`error.error`가 `leaf_architecture`의 `Failure`)
 
 ### 3. Presentation 레이어
 
 **State** (`lib/presentation/$ARGUMENTS/state/$ARGUMENTS_state.dart`)
-- Status enum 정의 (initial, loading, loaded, failure 등)
-- `@freezed sealed class` + `part '$ARGUMENTS_state.freezed.dart'` (copyWith가 null로 되돌리기도 지원)
+- Status enum 정의 (`initial`, `loading`, `loaded`, `failure` 등)
+- `@freezed sealed class` + `part '$ARGUMENTS_state.freezed.dart'`
 - 목록이 크면 `@Freezed(equal: false)`
 
 **ViewModel** (`lib/presentation/$ARGUMENTS/viewmodels/$ARGUMENTS_viewmodel.dart`)
 - `@riverpod class` + `extends _$ClassName`
 - `part '$ARGUMENTS_viewmodel.g.dart'`
-- `build()`는 초기 상태만 반환. UseCase는 메서드 안에서 `ref.read(...UseCaseProvider)`
-- `await` 뒤에는 `if (ref.mounted)`를 확인하고 state를 바꾼다
+- `build()`는 초기 상태(또는 로컬 DB `Stream`)만 반환. UseCase는 메서드 안에서 `ref.read(...UseCaseProvider)`로 조회
+- `await` 뒤에는 `if (ref.mounted)` 확인 후 상태 갱신
+- **실패 피드백 또는 항목별 실행 상태(`isPending`)가 필요한 사용자 액션**은 파일 최상위 `Mutation<T>()`과 `lib/presentation/common/mutations.dart`의 `runMutation()`으로 감싼다
 
 **Screen** (`lib/presentation/$ARGUMENTS/view/$ARGUMENTS_screen.dart`)
 - `ConsumerWidget` 또는 `ConsumerStatefulWidget`
-- 경로 문자열을 직접 쓰지 않는다. 이동은 `context.go(Routes.$ARGUMENTS)`처럼 `Routes` 상수로
-- 다이얼로그 · 스낵바 같은 일회성 동작은 `ref.listen`으로 (build 안에서 직접 띄우지 않는다)
-- 다이얼로그 · 바텀 시트는 라우트로 만들지 않고 `showDialog` · `showModalBottomSheet`로 띄운다
+- 색상은 `core/design/tokens.dart`의 `context.appColors` 토큰을 사용하고, 도메인 타입과 UI 타입의 매핑은 `lib/presentation/common/`에 둔다
+- 경로 문자열을 직접 쓰지 않고 `Routes` 상수(`context.go(Routes.$ARGUMENTS)`)로 이동
+- 다이얼로그·스낵바 같은 일회성 이벤트는 `ref.listen`으로 처리
+- 다이얼로그·바텀시트는 라우트로 등록하지 않고 `showDialog`·`showModalBottomSheet`로 표시
 
 ### 4. 다국어 처리
 
-ARB 파일 3개에 새 기능의 문자열을 추가한다.
-
-- `lib/l10n/app_ko.arb` (한국어)
+ARB 파일 3개에 문자열 추가:
+- `lib/l10n/app_ko.arb` (한국어 템플릿)
 - `lib/l10n/app_en.arb` (영어)
 - `lib/l10n/app_ja.arb` (일본어)
 
-**키 네이밍 규칙**: `{screen명}_{위치}_{설명}` (snake_case)
-- 예: `home_screen_tab_photo`, `photo_screen_title`
-
-**사용법**: Screen에서 `AppLocalizations.of(context)!.키이름`으로 사용
-```dart
-import 'package:architecture_sample/l10n/app_localizations.dart';
-
-AppLocalizations.of(context)!.photo_screen_title
-```
-
-- 하드코딩된 문자열 사용 금지, 반드시 ARB를 통해 다국어 처리
+**키 네이밍 규칙**: `{screen명}_{위치}_{설명}` (`snake_case`)
+- 하드코딩된 사용자 노출 문자열 금지
 
 ### 5. 라우팅
 
-라우터는 `lib/presentation/router/app_router.dart` 하나에 있다 (go_router). 라우트는 코드 생성을 거치지 않으므로 화면에 붙이는 어노테이션도 없다.
+라우터는 `lib/presentation/router/app_router.dart` 하나에서 관리한다 (`go_router`).
 
-- `Routes`에 경로 상수를 추가한다 (예: `static const settings = '/settings';`)
-- 같은 파일에 `GoRoute(path: Routes.settings, builder: ...)`를 추가한다
-- 새 탭이면 `StatefulShellRoute.indexedStack`의 `branches`에 `StatefulShellBranch`를 추가하고, `HomeScreen`의 `destinations`도 같은 순서로 늘린다
-- `appRouter` provider 안에서 `ref.watch`를 쓰지 않는다. 라우터가 다시 만들어지면 화면 스택이 사라지므로, redirect에 상태가 필요하면 `ref.read`로 읽는다
+- `Routes`에 경로 상수(또는 `id` 빌더 메서드) 추가
+- 딥링크·경로로 직접 진입 가능한 화면은 경로 파라미터 `id`만 전달받고 상세 데이터는 Provider에서 조회
+- `appRouter` Provider 내부에서 `ref.watch` 금지 (`redirect`에서는 `ref.read` 사용)
 
-### 6. 코드 생성
+### 6. 코드 생성 및 검증
 
 ```bash
+flutter gen-l10n
 dart run build_runner build
+flutter analyze
+flutter test
 ```
 
 ## 컨벤션
 
 - 파일명: `snake_case.dart`
 - Provider: `@riverpod`으로 자동 생성 (수동 Provider 작성 금지)
-- DioClient: `leaf_architecture` 패키지에서 import
-- Failure: `leaf_architecture` 패키지에서 import
+- 테스트 Fake: `test/support/`에 재사용 가능하게 배치하고, `test/architecture_test.dart`가 통과하는지 확인
